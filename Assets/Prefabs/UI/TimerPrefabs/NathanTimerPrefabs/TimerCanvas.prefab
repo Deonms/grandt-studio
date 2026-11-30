@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 810180188022642392}
   - component: {fileID: 1208403658399328091}
   - component: {fileID: 7917286013349167643}
-  - component: {fileID: 4809977639217862737}
+  - component: {fileID: 5808970661662798223}
   m_Layer: 5
   m_Name: TimeLimit
   m_TagString: Untagged
@@ -137,7 +137,7 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!114 &4809977639217862737
+--- !u!114 &5808970661662798223
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -146,12 +146,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 2792850587342644270}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f0ce528dd2c1b774eb004da4419224e3, type: 3}
+  m_Script: {fileID: 11500000, guid: f837920810be0e240bbe1becb588546d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _duration: 60
+  _startOnSceneStart: 1
   _text: {fileID: 7917286013349167643}
-  _timeRemaining: 60
-  _decimals: 0
+  _onTimeUp:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &5824357729965081168
 GameObject:
   m_ObjectHideFlags: 0
