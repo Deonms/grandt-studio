@@ -83,10 +83,6 @@ public class ShelfManager : MonoBehaviour
         TryMoveBoxToSpot(collision.gameObject);
     }
 
-    private void OnTransformChildrenChanged()
-    {
-        //checks for children
-    }
 
     private void TryMoveBoxToSpot(GameObject box)
     {
