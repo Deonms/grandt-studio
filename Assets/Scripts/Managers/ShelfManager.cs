@@ -13,8 +13,7 @@ public class ShelfManager : MonoBehaviour
     private bool _isWaitingForNextSpot = false;
 
     //spots to store the boxes
-    private Dictionary<GameObject, GameObject> _boxSpots =
-        new Dictionary<GameObject, GameObject>();
+    private Dictionary<GameObject, GameObject> _boxSpots = new Dictionary<GameObject, GameObject>();
 
     private IEnumerator ActivateNextPointAfterDelay()
     {
@@ -120,11 +119,7 @@ public class ShelfManager : MonoBehaviour
 
     private bool IsBox(GameObject box)
     {
-        if (box.CompareTag("Fragile") ||
-            box.CompareTag("heavy") ||
-            box.CompareTag("light") ||
-            box.CompareTag("liquid") ||
-            box.CompareTag("normal"))
+        if (box.CompareTag("Fragile") || box.CompareTag("heavy") || box.CompareTag("light") || box.CompareTag("liquid") || box.CompareTag("normal"))
         {
             return true;
         }
