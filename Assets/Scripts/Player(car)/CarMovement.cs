@@ -3,34 +3,35 @@ using UnityEngine;
 [RequireComponent(typeof(AudioSource))]
 public class CarMovement : MonoBehaviour
 {
-    public float acceleration = 25f;
-    public float maxSpeed = 18f;
-    public float reverseSpeed = 8f;
-    public float deceleration = 20f;
-    public float turnSpeed = 140f;
+    public float Acceleration = 25f;
+    public float MaxSpeed = 18f;
+    public float ReverseSpeed = 8f;
+    public float Deceleration = 20f;
+    public float TurnSpeed = 140f;
     [Header("Drift Settings")]
-    public float driftTurnMultiplier = 1.5f;
-    public float driftGrip = 0.95f;
+    public float DriftTurnMultiplier = 1.5f;
+    public float DriftGrip = 0.95f;
     [Header("Engine Audio Settings")]
     public AudioClip engineClip;
-    public float minPitch = 0.5f;
-    public float maxPitch = 1.30f;
-    public float minVolume = 0.01f;
-    public float maxVolume = 0.05f;
-    public float audioSmoothSpeed = 8f;
+    public float MinPitch = 0.5f;
+    public float MaxPitch = 1.30f;
+    public float MinVolume = 0.01f;
+    public float MaxVolume = 0.05f;
+    public float AudioSmoothSpeed = 8f;
     [Header("Reverse Audio Settings")]
     public AudioClip reverseClip;
     [Range(0f, 1f)]
-    public float reverseVolume = 1f;
-    public float reverseFadeSpeed = 10f;
-    public bool requireReverseMovement = true;
+    public float ReverseVolume = 1f;
+    public float ReverseFadeSpeed = 10f;
+    public bool RequireReverseMovement = true;
+
     private Rigidbody rb;
-    private AudioSource engineAudio;
-    private AudioSource reverseAudio;
-    private float currentSpeed = 0f;
-    private float turnInput = 0f;
-    private bool isDrifting = false;
-    private float moveInput = 0f;
+    private AudioSource _engineAudio;
+    private AudioSource _reverseAudio;
+    private float _currentSpeed = 0f;
+    private float _turnInput = 0f;
+    private bool _isDrifting = false;
+    private float _moveInput = 0f;
 
     void Start()
     {
@@ -41,120 +42,130 @@ public class CarMovement : MonoBehaviour
             rb.useGravity = true;
         }
 
-        engineAudio = GetComponent<AudioSource>();
+        _engineAudio = GetComponent<AudioSource>();
         if (engineClip != null)
         {
-            engineAudio.clip = engineClip;
+            _engineAudio.clip = engineClip;
         }
-        engineAudio.loop = true;
+        _engineAudio.loop = true;
 
-        if (engineAudio.clip != null && !engineAudio.isPlaying)
+        if (_engineAudio.clip != null && !_engineAudio.isPlaying)
         {
-            engineAudio.Play();
+            _engineAudio.Play();
         }
-        reverseAudio = gameObject.AddComponent<AudioSource>();
-        reverseAudio.clip = reverseClip;
-        reverseAudio.loop = true;
-        reverseAudio.playOnAwake = false;
-        reverseAudio.volume = 0f;
+
+        _reverseAudio = gameObject.AddComponent<AudioSource>();
+        _reverseAudio.clip = reverseClip;
+        _reverseAudio.loop = true;
+        _reverseAudio.playOnAwake = false;
+        _reverseAudio.volume = 0f;
     }
     void Update()
     {
-        moveInput = 0f;
-        if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) moveInput = 1f;
-        if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) moveInput = -1f;
-        turnInput = 0f;
-        if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) turnInput = -1f;
-        if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) turnInput = 1f;
+        _moveInput = 0f;
+        if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) _moveInput = 1f;
+        if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) _moveInput = -1f;
 
-        isDrifting = Input.GetKey(KeyCode.LeftShift);
+        _turnInput = 0f;
+        if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) _turnInput = -1f;
+        if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) _turnInput = 1f;
 
-        if (moveInput > 0f)
+        _isDrifting = Input.GetKey(KeyCode.LeftShift);
+
+        if (_moveInput > 0f)
         {
-            currentSpeed = Mathf.MoveTowards(currentSpeed, maxSpeed, acceleration * Time.deltaTime);
+            _currentSpeed = Mathf.MoveTowards(_currentSpeed, MaxSpeed, Acceleration * Time.deltaTime);
         }
-        else if (moveInput < 0f)
+        else if (_moveInput < 0f)
         {
-            currentSpeed = Mathf.MoveTowards(currentSpeed, -reverseSpeed, acceleration * Time.deltaTime);
+            if (_currentSpeed > 0f)
+            {
+                // Eerst afremmen tot stilstand bij overschakelen van vooruit naar achteruit
+                _currentSpeed = Mathf.MoveTowards(_currentSpeed, 0f, Deceleration * Time.deltaTime);
+            }
+            else
+            {
+                _currentSpeed = Mathf.MoveTowards(_currentSpeed, -ReverseSpeed, Acceleration * Time.deltaTime);
+            }
         }
         else
         {
-            currentSpeed = Mathf.MoveTowards(currentSpeed, 0f, deceleration * Time.deltaTime);
+            _currentSpeed = Mathf.MoveTowards(_currentSpeed, 0f, Deceleration * Time.deltaTime);
         }
         UpdateEngineAudio();
         UpdateReverseAudio();
     }
-
     void UpdateEngineAudio()
     {
-        if (engineAudio == null || engineAudio.clip == null) return;
+        if (_engineAudio == null || _engineAudio.clip == null) return;
 
-        float speedRatio = Mathf.Clamp01(Mathf.Abs(currentSpeed) / maxSpeed);
+        float speedRatio = Mathf.Clamp01(Mathf.Abs(_currentSpeed) / MaxSpeed);
 
-        float targetPitch = Mathf.Lerp(minPitch, maxPitch, speedRatio);
-        float targetVolume = Mathf.Lerp(minVolume, maxVolume, speedRatio);
+        float targetPitch = Mathf.Lerp(MinPitch, MaxPitch, speedRatio);
+        float targetVolume = Mathf.Lerp(MinVolume, MaxVolume, speedRatio);
 
-        bool shouldPlayReverse = requireReverseMovement
-            ? currentSpeed < -0.05f
-            : moveInput < 0f;
-        if (shouldPlayReverse && reverseAudio != null && reverseAudio.clip != null)
+        bool shouldPlayReverse = RequireReverseMovement
+            ? _currentSpeed < -0.05f
+            : _moveInput < 0f;
+        if (shouldPlayReverse && _reverseAudio != null && _reverseAudio.clip != null)
         {
             targetVolume = 0f;
         }
 
-        engineAudio.pitch = Mathf.Lerp(engineAudio.pitch, targetPitch, audioSmoothSpeed * Time.deltaTime);
-        engineAudio.volume = Mathf.Lerp(engineAudio.volume, targetVolume, audioSmoothSpeed * Time.deltaTime);
+        _engineAudio.pitch = Mathf.Lerp(_engineAudio.pitch, targetPitch, AudioSmoothSpeed * Time.deltaTime);
+        _engineAudio.volume = Mathf.Lerp(_engineAudio.volume, targetVolume, AudioSmoothSpeed * Time.deltaTime);
     }
 
     void UpdateReverseAudio()
     {
-        if (reverseAudio == null || reverseAudio.clip == null) return;
+        if (_reverseAudio == null || _reverseAudio.clip == null) return;
 
-        bool shouldPlayReverse = requireReverseMovement
-            ? currentSpeed < -0.05f
-            : moveInput < 0f;
+        bool shouldPlayReverse = RequireReverseMovement
+            ? _currentSpeed < -0.05f
+            : _moveInput < 0f;
 
-        if (shouldPlayReverse && !reverseAudio.isPlaying)
+        if (shouldPlayReverse && !_reverseAudio.isPlaying)
         {
-            reverseAudio.Play();
+            _reverseAudio.Play();
         }
-        float targetVolume = shouldPlayReverse ? Mathf.Clamp01(reverseVolume) : 0f;
-        reverseAudio.volume = Mathf.MoveTowards(reverseAudio.volume, targetVolume, reverseFadeSpeed * Time.deltaTime);
 
-        if (!shouldPlayReverse && reverseAudio.volume <= 0.001f && reverseAudio.isPlaying)
+        float targetVolume = shouldPlayReverse ? Mathf.Clamp01(ReverseVolume) : 0f;
+        _reverseAudio.volume = Mathf.MoveTowards(_reverseAudio.volume, targetVolume, ReverseFadeSpeed * Time.deltaTime);
+
+        if (!shouldPlayReverse && _reverseAudio.volume <= 0.001f && _reverseAudio.isPlaying)
         {
-            reverseAudio.Stop();
+            _reverseAudio.Stop();
         }
     }
     void FixedUpdate()
     {
         if (rb == null) return;
 
-        Vector3 forwardVelocity = transform.forward * currentSpeed;
+        Vector3 forwardVelocity = transform.forward * _currentSpeed;
         Vector3 horizontalVelocity = new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z);
 
-        if (isDrifting)
+        if (_isDrifting)
         {
-            horizontalVelocity = Vector3.Lerp(horizontalVelocity, forwardVelocity, driftGrip * Time.fixedDeltaTime);
+            horizontalVelocity = Vector3.Lerp(horizontalVelocity, forwardVelocity, DriftGrip * Time.fixedDeltaTime);
         }
         else
         {
             horizontalVelocity = forwardVelocity;
         }
+
         horizontalVelocity.y = rb.linearVelocity.y;
         rb.linearVelocity = horizontalVelocity;
-        if (Mathf.Abs(currentSpeed) > 0.1f)
+
+        if (Mathf.Abs(_currentSpeed) > 0.1f)
         {
-            float directionFactor = Mathf.Sign(currentSpeed);
-            float currentTurnSpeed = turnSpeed;
+            float directionFactor = Mathf.Sign(_currentSpeed);
+            float currentTurnSpeed = TurnSpeed;
 
-            if (isDrifting)
+            if (_isDrifting)
             {
-                currentTurnSpeed *= driftTurnMultiplier;
+                currentTurnSpeed *= DriftTurnMultiplier;
             }
-
-            float turnAmount = turnInput * currentTurnSpeed * directionFactor * Time.fixedDeltaTime;
-
+            float turnAmount = _turnInput * currentTurnSpeed * directionFactor * Time.fixedDeltaTime;
             Quaternion rot = rb.rotation * Quaternion.Euler(0f, turnAmount, 0f);
             rb.MoveRotation(rot);
         }
