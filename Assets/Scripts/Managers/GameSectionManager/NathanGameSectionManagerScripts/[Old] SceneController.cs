@@ -3,6 +3,10 @@ using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using System.Collections;
 
+
+/// <summary>
+/// I am keeping this script for its fade to black and fake loading time aspects. I want to transfer that to the other scene loader scripts later.
+/// </summary>
 public class SceneController : MonoBehaviour
 {
     public Image fader;
