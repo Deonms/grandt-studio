@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
+[RequireComponent(typeof(AudioSource))]
 public class CarDestruction : MonoBehaviour
 {
     [Header("References")]
@@ -14,11 +15,20 @@ public class CarDestruction : MonoBehaviour
     public float ParticleSize = 0.9f;
     public float SpawnRate = 25f;
 
+    [Header("Audio Settings")]
+    public AudioClip hitSound;
+    public float minImpactSpeed = 2f;
+    public float maxImpactSpeed = 18f;
+    public float minHitVolume = 0.01f;
+    public float maxHitVolume = 0.25f;
+
     [Header("Reset After Hit")]
     public float ResetDelay = 5f;
 
     private Rigidbody _rb;
+    private AudioSource _audioSource;
     private bool _hasBeenHit = false;
+    private bool _isTouchingPlayer = false;
     private bool _originalIsKinematic = true;
     private GameObject _activeSmokeObj;
     private Material _smokeMaterial;
@@ -36,11 +46,17 @@ public class CarDestruction : MonoBehaviour
         {
             _originalIsKinematic = _rb.isKinematic;
         }
+        _audioSource = GetComponent<AudioSource>();
+        _audioSource.playOnAwake = false;
+        _audioSource.loop = false;
+        if (hitSound != null)
+        {
+            _audioSource.clip = hitSound;
+        }
 
         _smokeMaterial = new Material(Shader.Find("Sprites/Default"));
-       _smokeMaterial.mainTexture = CreateCircleTexture();
+        _smokeMaterial.mainTexture = CreateCircleTexture();
     }
-
     private bool HitExpectedCollider(Collision collision)
     {
         if (CarCollider == null)
@@ -54,41 +70,74 @@ public class CarDestruction : MonoBehaviour
 
         return false;
     }
-
-    private void OnCollisionEnter(Collision collision)
+    private float CalculateHitVolume(Collision collision)
     {
-        if (_hasBeenHit) return;
+        float impactSpeed = collision.relativeVelocity.magnitude;
+        float speedRange = Mathf.Max(0.01f, maxImpactSpeed - minImpactSpeed);
+        float speedRatio = Mathf.Clamp01((impactSpeed - minImpactSpeed) / speedRange);
+        return Mathf.Lerp(minHitVolume, maxHitVolume, speedRatio);
+    }
+    private void PlayHitSound(Collision collision)
+    {
+        if (_audioSource == null) return;
 
-        if (collision.gameObject.CompareTag("Player") && HitExpectedCollider(collision))
+        if (hitSound != null)
         {
-            CarMovement playerMovement = collision.gameObject.GetComponentInParent<CarMovement>();
-            if (playerMovement != null && !playerMovement.IsAtMaxSpeed())
-            {
-                return;
-            }
-
-            _hasBeenHit = true;
-
-            if (CarLogic != null)
-            {
-                CarLogic.IsDestroyed = true;
-            }
-
-            if (_rb != null)
-            {
-                _rb.isKinematic = false;
-            }
-
-            SpawnSmoke();
-
-            if (_resetCoroutine != null)
-            {
-                StopCoroutine(_resetCoroutine);
-            }
-            _resetCoroutine = StartCoroutine(ResetCarAfterDelay());
+            _audioSource.clip = hitSound;
+        }
+        if (_audioSource.clip != null)
+        {
+            _audioSource.volume = CalculateHitVolume(collision);
+            _audioSource.Play();
         }
     }
 
+    private void OnCollisionEnter(Collision collision)
+    {
+        if (!collision.gameObject.CompareTag("Player") || !HitExpectedCollider(collision))
+            return;
+
+        if (!_isTouchingPlayer)
+        {
+            _isTouchingPlayer = true;
+            PlayHitSound(collision);
+        }
+
+        if (_hasBeenHit) return;
+
+        _hasBeenHit = true;
+
+        if (CarLogic != null)
+        {
+            CarLogic.IsDestroyed = true;
+        }
+        if (_rb != null)
+        {
+            _rb.isKinematic = false;
+        }
+
+        SpawnSmoke();
+
+        if (_resetCoroutine != null)
+        {
+            StopCoroutine(_resetCoroutine);
+        }
+        _resetCoroutine = StartCoroutine(ResetCarAfterDelay());
+    }
+    private void OnCollisionStay(Collision collision)
+    {
+        if (collision.gameObject.CompareTag("Player") && HitExpectedCollider(collision))
+        {
+            _isTouchingPlayer = true;
+        }
+    }
+    private void OnCollisionExit(Collision collision)
+    {
+        if (collision.gameObject.CompareTag("Player"))
+        {
+            _isTouchingPlayer = false;
+        }
+    }
     private IEnumerator ResetCarAfterDelay()
     {
         yield return new WaitForSeconds(ResetDelay);
@@ -115,7 +164,6 @@ public class CarDestruction : MonoBehaviour
             {
                 CarLogic.SetWaypointIndex(nextWaypoint);
             }
-
             if (nextWaypoint < waypoints.Length && waypoints[nextWaypoint] != null)
             {
                 Vector3 lookDir = waypoints[nextWaypoint].position - transform.position;
@@ -135,13 +183,12 @@ public class CarDestruction : MonoBehaviour
         {
             _rb.isKinematic = _originalIsKinematic;
         }
-
         if (CarLogic != null)
         {
             CarLogic.IsDestroyed = false;
         }
-
         _hasBeenHit = false;
+        _isTouchingPlayer = false;
         _resetCoroutine = null;
     }
 
@@ -151,15 +198,12 @@ public class CarDestruction : MonoBehaviour
         {
             Destroy(_activeSmokeObj);
         }
-
         Transform parent = smokeSpawnPoint != null ? smokeSpawnPoint : transform;
-
         GameObject obj = new GameObject("Smoke");
         obj.transform.SetParent(parent);
         obj.transform.localPosition = Vector3.zero;
         obj.transform.localRotation = Quaternion.identity;
         _activeSmokeObj = obj;
-
         ParticleSystem ps = obj.AddComponent<ParticleSystem>();
         var main = ps.main;
         main.simulationSpace = ParticleSystemSimulationSpace.World;
@@ -169,19 +213,14 @@ public class CarDestruction : MonoBehaviour
         main.startColor = SmokeColor;
         main.gravityModifier = -0.05f;
         main.playOnAwake = false;
-
         var emission = ps.emission;
         emission.rateOverTime = SpawnRate;
-
         var shape = ps.shape;
         shape.shapeType = ParticleSystemShapeType.Sphere;
         shape.radius = 0.15f;
-
         obj.GetComponent<ParticleSystemRenderer>().material = _smokeMaterial;
-
         ps.Play();
     }
-
     private Texture2D CreateCircleTexture()
     {
         int size = 64;
@@ -198,7 +237,6 @@ public class CarDestruction : MonoBehaviour
                 tex.SetPixel(x, y, new Color(1f, 1f, 1f, alpha));
             }
         }
-
         tex.Apply();
         return tex;
     }
