@@ -130,6 +130,37 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 82dc4a58be83b324088fe06ac8a80331, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!1 &470251046
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 470251047}
+  m_Layer: 0
+  m_Name: GameObject
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &470251047
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 470251046}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: -0.0026, y: -0.053, z: -0.0018}
+  m_LocalScale: {x: 0.01, y: 0.009999997, z: 0.009999997}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2129944076}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &695766450 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 661259472967242476, guid: 13b08414f91e2b342a82cb987e6ced45, type: 3}
@@ -420,6 +451,79 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1849523428 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6840879387076379129, guid: 13b08414f91e2b342a82cb987e6ced45, type: 3}
+  m_PrefabInstance: {fileID: 4017958513069399644}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1849523430 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7234273076327868020, guid: 13b08414f91e2b342a82cb987e6ced45, type: 3}
+  m_PrefabInstance: {fileID: 4017958513069399644}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1849523428}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 887a95a541cb2c24cb4304b2d2ddd267, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!54 &1849523434
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1849523428}
+  serializedVersion: 4
+  m_Mass: 1
+  m_Drag: 0
+  m_AngularDrag: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
+--- !u!114 &1849523435
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1849523428}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c7f131685a40e24a9a7a9e6bdb093b1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  CarLogic: {fileID: 1849523430}
+  CarCollider: {fileID: 2129944077}
+  smokeSpawnPoint: {fileID: 470251047}
+  SmokeColor: {r: 0, g: 0, b: 0, a: 0.85}
+  SmokeLifetime: 1.5
+  ParticleSize: 0.9
+  SpawnRate: 25
+  ResetDelay: 20
+--- !u!4 &2129944076 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2864882066795476120, guid: 13b08414f91e2b342a82cb987e6ced45, type: 3}
+  m_PrefabInstance: {fileID: 4017958513069399644}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &2129944077 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 8478383322465732042, guid: 13b08414f91e2b342a82cb987e6ced45, type: 3}
+  m_PrefabInstance: {fileID: 4017958513069399644}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &4017958513069399644
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -456,6 +560,10 @@ PrefabInstance:
       propertyPath: reverseClip
       value: 
       objectReference: {fileID: 8300000, guid: 03554ae7d2851fc4f9924a85b337bd6c, type: 3}
+    - target: {fileID: 584598052172257465, guid: 13b08414f91e2b342a82cb987e6ced45, type: 3}
+      propertyPath: Acceleration
+      value: 8
+      objectReference: {fileID: 0}
     - target: {fileID: 584598052172257465, guid: 13b08414f91e2b342a82cb987e6ced45, type: 3}
       propertyPath: acceleration
       value: 5
@@ -609,6 +717,18 @@ PrefabInstance:
       propertyPath: m_hasFontAssetChanged
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7234273076327868020, guid: 13b08414f91e2b342a82cb987e6ced45, type: 3}
+      propertyPath: resetDelay
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 7234273076327868020, guid: 13b08414f91e2b342a82cb987e6ced45, type: 3}
+      propertyPath: carCollider
+      value: 
+      objectReference: {fileID: 2129944077}
+    - target: {fileID: 7234273076327868020, guid: 13b08414f91e2b342a82cb987e6ced45, type: 3}
+      propertyPath: smokeSpawnPoint
+      value: 
+      objectReference: {fileID: 470251047}
     - target: {fileID: 7463815982119887954, guid: 13b08414f91e2b342a82cb987e6ced45, type: 3}
       propertyPath: scorePrefix
       value: ':'
@@ -620,10 +740,19 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 2864882066795476120, guid: 13b08414f91e2b342a82cb987e6ced45, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 470251047}
     - targetCorrespondingSourceObject: {fileID: 5979665520429573410, guid: 13b08414f91e2b342a82cb987e6ced45, type: 3}
       insertIndex: 0
       addedObject: {fileID: 720122050}
     m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6840879387076379129, guid: 13b08414f91e2b342a82cb987e6ced45, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1849523434}
+    - targetCorrespondingSourceObject: {fileID: 6840879387076379129, guid: 13b08414f91e2b342a82cb987e6ced45, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1849523435}
     - targetCorrespondingSourceObject: {fileID: 2735991994412856039, guid: 13b08414f91e2b342a82cb987e6ced45, type: 3}
       insertIndex: -1
       addedObject: {fileID: 0}

@@ -33,6 +33,16 @@ public class CarMovement : MonoBehaviour
     private bool _isDrifting = false;
     private float _moveInput = 0f;
 
+    public bool IsAtMaxSpeed(float tolerance = 0.2f)
+    {
+        if (_currentSpeed >= MaxSpeed - tolerance)
+            return true;
+
+        if (_currentSpeed <= -ReverseSpeed + tolerance)
+            return true;
+
+        return false;
+    }
     void Start()
     {
         rb = GetComponent<Rigidbody>();
@@ -41,19 +51,16 @@ public class CarMovement : MonoBehaviour
             rb.freezeRotation = true;
             rb.useGravity = true;
         }
-
         _engineAudio = GetComponent<AudioSource>();
         if (engineClip != null)
         {
             _engineAudio.clip = engineClip;
         }
         _engineAudio.loop = true;
-
         if (_engineAudio.clip != null && !_engineAudio.isPlaying)
         {
             _engineAudio.Play();
         }
-
         _reverseAudio = gameObject.AddComponent<AudioSource>();
         _reverseAudio.clip = reverseClip;
         _reverseAudio.loop = true;
@@ -69,9 +76,7 @@ public class CarMovement : MonoBehaviour
         _turnInput = 0f;
         if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) _turnInput = -1f;
         if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) _turnInput = 1f;
-
         _isDrifting = Input.GetKey(KeyCode.LeftShift);
-
         if (_moveInput > 0f)
         {
             _currentSpeed = Mathf.MoveTowards(_currentSpeed, MaxSpeed, Acceleration * Time.deltaTime);
@@ -92,6 +97,7 @@ public class CarMovement : MonoBehaviour
         {
             _currentSpeed = Mathf.MoveTowards(_currentSpeed, 0f, Deceleration * Time.deltaTime);
         }
+
         UpdateEngineAudio();
         UpdateReverseAudio();
     }
@@ -100,10 +106,8 @@ public class CarMovement : MonoBehaviour
         if (_engineAudio == null || _engineAudio.clip == null) return;
 
         float speedRatio = Mathf.Clamp01(Mathf.Abs(_currentSpeed) / MaxSpeed);
-
         float targetPitch = Mathf.Lerp(MinPitch, MaxPitch, speedRatio);
         float targetVolume = Mathf.Lerp(MinVolume, MaxVolume, speedRatio);
-
         bool shouldPlayReverse = RequireReverseMovement
             ? _currentSpeed < -0.05f
             : _moveInput < 0f;
@@ -115,7 +119,6 @@ public class CarMovement : MonoBehaviour
         _engineAudio.pitch = Mathf.Lerp(_engineAudio.pitch, targetPitch, AudioSmoothSpeed * Time.deltaTime);
         _engineAudio.volume = Mathf.Lerp(_engineAudio.volume, targetVolume, AudioSmoothSpeed * Time.deltaTime);
     }
-
     void UpdateReverseAudio()
     {
         if (_reverseAudio == null || _reverseAudio.clip == null) return;
@@ -123,7 +126,6 @@ public class CarMovement : MonoBehaviour
         bool shouldPlayReverse = RequireReverseMovement
             ? _currentSpeed < -0.05f
             : _moveInput < 0f;
-
         if (shouldPlayReverse && !_reverseAudio.isPlaying)
         {
             _reverseAudio.Play();
@@ -143,7 +145,6 @@ public class CarMovement : MonoBehaviour
 
         Vector3 forwardVelocity = transform.forward * _currentSpeed;
         Vector3 horizontalVelocity = new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z);
-
         if (_isDrifting)
         {
             horizontalVelocity = Vector3.Lerp(horizontalVelocity, forwardVelocity, DriftGrip * Time.fixedDeltaTime);
@@ -152,7 +153,6 @@ public class CarMovement : MonoBehaviour
         {
             horizontalVelocity = forwardVelocity;
         }
-
         horizontalVelocity.y = rb.linearVelocity.y;
         rb.linearVelocity = horizontalVelocity;
 

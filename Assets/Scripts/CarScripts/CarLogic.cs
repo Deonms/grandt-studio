@@ -15,9 +15,30 @@ public class CarLogic : MonoBehaviour
     public Stoplight stoplight;
 
     private int currentIndex = 0;
+    private bool isDestroyed = false;
+
+    public bool IsDestroyed
+    {
+        get => isDestroyed;
+        set => isDestroyed = value;
+    }
+
+    public void SetWaypointIndex(int index)
+    {
+        if (waypoints == null || waypoints.Length == 0)
+        {
+            currentIndex = 0;
+            return;
+        }
+
+        currentIndex = Mathf.Clamp(index, 0, waypoints.Length - 1);
+    }
 
     void Update()
     {
+        if (isDestroyed)
+            return;
+
         if (waypoints == null || waypoints.Length == 0 || currentIndex >= waypoints.Length)
             return;
 
