@@ -28,6 +28,9 @@ public class FirstPersonController : MonoBehaviour
     // Set by PlayerInteractor when carrying packages (1 = normal speed)
     public float SpeedMultiplier = 1f;
 
+    public bool CanSprint = true;
+    public bool IsSprinting { get; private set; }
+
     private CharacterController controller;
     private Vector3 horizontalVelocity;
     private float verticalVelocity;
@@ -104,11 +107,16 @@ public class FirstPersonController : MonoBehaviour
         Vector3 desiredDir = transform.TransformDirection(input);
 
         float targetSpeed = walkSpeed;
-        if (isCrouching) targetSpeed = crouchSpeed;
-        else if (Input.GetKey(KeyCode.LeftShift) && z > 0f) targetSpeed = sprintSpeed;
-
-        Vector3 targetVelocity = desiredDir * targetSpeed * SpeedMultiplier;
-        horizontalVelocity = Vector3.Lerp(horizontalVelocity, targetVelocity, acceleration * Time.deltaTime);
+        IsSprinting = false;
+        if (isCrouching)
+        {
+            targetSpeed = crouchSpeed;
+        }
+        else if (CanSprint && Input.GetKey(KeyCode.LeftShift) && z > 0f)
+        {
+            targetSpeed = sprintSpeed;
+            IsSprinting = true;
+        }
 
         // Gravity and jumping
         if (controller.isGrounded && verticalVelocity < 0f)
