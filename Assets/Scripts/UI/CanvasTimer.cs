@@ -3,7 +3,7 @@ using UnityEngine;
 public class CanvasTimer : MonoBehaviour
 {
     public PauseManager screenManager;
-    public float duration = 20f;
+    public float duration = 200f;
 
     private float timer;
     private bool finished = false;
