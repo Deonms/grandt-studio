@@ -118,6 +118,9 @@ public class FirstPersonController : MonoBehaviour
             IsSprinting = true;
         }
 
+        Vector3 targetVelocity = desiredDir * targetSpeed * SpeedMultiplier;
+        horizontalVelocity = Vector3.Lerp(horizontalVelocity, targetVelocity, acceleration * Time.deltaTime);
+
         // Gravity and jumping
         if (controller.isGrounded && verticalVelocity < 0f)
             verticalVelocity = -2f; // small downward force keeps the controller grounded
