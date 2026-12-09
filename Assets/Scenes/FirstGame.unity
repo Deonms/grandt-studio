@@ -167,6 +167,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2054462966778296754, guid: b65e69c8bac62494b9401eff71080e78, type: 3}
+      propertyPath: m_Size.y
+      value: 0.0774193
+      objectReference: {fileID: 0}
+    - target: {fileID: 2054462966778296754, guid: b65e69c8bac62494b9401eff71080e78, type: 3}
+      propertyPath: m_Center.y
+      value: 0.0060174945
+      objectReference: {fileID: 0}
+    - target: {fileID: 2054462966778296754, guid: b65e69c8bac62494b9401eff71080e78, type: 3}
+      propertyPath: m_Center.z
+      value: 0.0071373917
+      objectReference: {fileID: 0}
     - target: {fileID: 6483011840655540578, guid: b65e69c8bac62494b9401eff71080e78, type: 3}
       propertyPath: m_Name
       value: ========Map========
