@@ -9,6 +9,7 @@ TagManager:
   - light
   - liquid
   - normal
+  - BoxDestroy
   layers:
   - Default
   - TransparentFX
