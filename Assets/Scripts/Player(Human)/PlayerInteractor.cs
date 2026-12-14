@@ -11,8 +11,10 @@ public class PlayerInteractor : MonoBehaviour
     [SerializeField] private float throwForce = 6f;
     [SerializeField] private float holdRadius = 0.25f;   // roughly half the box's size
     [SerializeField] private float wallPadding = 0.05f;
+
     public Package Held { get; private set; }
     public string CurrentPrompt { get; private set; }
+
     private CharacterController playerCollider;
 
     private void Awake() => playerCollider = GetComponent<CharacterController>();
@@ -23,12 +25,12 @@ public class PlayerInteractor : MonoBehaviour
 
         if (Held == null)
         {
-            FindTarget();
+            FindTarget();   // E picks up
         }
         else
         {
-            if (Input.GetKeyDown(KeyCode.G)) Drop(false);
-            else if (Input.GetMouseButtonDown(0)) Drop(true);
+            if (Input.GetKeyDown(KeyCode.E)) Drop(false);        // E drops
+            else if (Input.GetKeyDown(KeyCode.Q)) Drop(true);    // Q throws
         }
     }
 
@@ -73,28 +75,9 @@ public class PlayerInteractor : MonoBehaviour
 
     public void PickUp(Package p)
     {
-        if (p == null) return;
-
         Held = p;
-
-        Rigidbody rb = p.GetComponent<Rigidbody>();
-        if (rb != null)
-        {
-            if (!rb.isKinematic)
-            {
-                rb.linearVelocity = Vector3.zero;
-                rb.angularVelocity = Vector3.zero;
-            }
-            rb.isKinematic = true;
-        }
-
-        MovingBeltScript[] belts = FindObjectsByType<MovingBeltScript>(FindObjectsSortMode.None);
-        foreach (MovingBeltScript belt in belts)
-        {
-            belt.NotifyPickedUp(p.gameObject);
-        }
-
-        foreach (Collider c in p.GetComponentsInChildren<Collider>()) c.enabled = false;
+        p.GetComponent<Rigidbody>().isKinematic = true;
+        foreach (var c in p.GetComponentsInChildren<Collider>()) c.enabled = false;
         controller.SpeedMultiplier = Mathf.Clamp(1f - p.weight * 0.03f, 0.4f, 1f);
     }
 
@@ -106,26 +89,23 @@ public class PlayerInteractor : MonoBehaviour
         controller.SpeedMultiplier = 1f;
 
         Collider[] cols = p.GetComponentsInChildren<Collider>();
-        foreach (Collider c in cols)
+        foreach (var c in cols)
         {
             c.enabled = true;
             Physics.IgnoreCollision(c, playerCollider, true);
         }
 
         Rigidbody rb = p.GetComponent<Rigidbody>();
-        if (rb != null)
-        {
-            rb.isKinematic = false;
-            rb.linearVelocity = Vector3.zero;
-            rb.angularVelocity = Vector3.zero;
-            if (throwIt) rb.AddForce(cameraTransform.forward * throwForce, ForceMode.VelocityChange);
-        }
+        rb.isKinematic = false;
+        if (throwIt) rb.AddForce(cameraTransform.forward * throwForce, ForceMode.VelocityChange);
+
         StartCoroutine(RestoreCollision(cols));
     }
+
     private IEnumerator RestoreCollision(Collider[] cols)
     {
         yield return new WaitForSeconds(0.5f);
-        foreach (Collider c in cols)
+        foreach (var c in cols)
             if (c != null) Physics.IgnoreCollision(c, playerCollider, false);
     }
 }
