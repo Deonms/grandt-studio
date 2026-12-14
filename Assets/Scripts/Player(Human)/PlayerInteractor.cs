@@ -25,12 +25,12 @@ public class PlayerInteractor : MonoBehaviour
 
         if (Held == null)
         {
-            FindTarget();
+            FindTarget();   // E picks up
         }
         else
         {
-            if (Input.GetKeyDown(KeyCode.G)) Drop(false);
-            else if (Input.GetMouseButtonDown(0)) Drop(true);
+            if (Input.GetKeyDown(KeyCode.E)) Drop(false);        // E drops
+            else if (Input.GetKeyDown(KeyCode.Q)) Drop(true);    // Q throws
         }
     }
 

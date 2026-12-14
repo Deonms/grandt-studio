@@ -13,7 +13,7 @@ public class PlayerHUD : MonoBehaviour
     {
         promptText.text = interactor.CurrentPrompt;
         if (interactor.Held != null && string.IsNullOrEmpty(promptText.text))
-            promptText.text = $"Carrying {interactor.Held.packageId} (G drop, Click throw)";
+            promptText.text = $"Carrying {interactor.Held.packageId} (E drop, Q throw)";
 
         staminaFill.fillAmount = stamina.Normalized;
     }
